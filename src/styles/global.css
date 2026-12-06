@@ -2320,7 +2320,7 @@ h3 {
 
 .dialog-section > h3,
 .dialog-section > p {
-  max-width: 40rem;
+  max-width: none;
 }
 
 .case-flagship {
@@ -2595,7 +2595,7 @@ h3 {
 }
 
 .dialog-prose > :not(.evidence, .dialog-facts) {
-  max-width: 40rem;
+  max-width: none;
 }
 
 .evidence,
@@ -2644,7 +2644,7 @@ h3 {
 }
 
 .dialog-aside {
-  max-width: 40rem;
+  max-width: none;
   margin-top: 1.1rem;
 }
 
