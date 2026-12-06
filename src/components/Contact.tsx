@@ -13,7 +13,7 @@ export function Contact() {
           {links.map((link) => (
             <li key={link.label}>
               <a
-                className="button button-primary"
+                className={link.label === "Email" || link.label === "Résumé" ? "button button-primary" : "button"}
                 href={link.href}
                 {...(link.href.startsWith("mailto:")
                   ? {}

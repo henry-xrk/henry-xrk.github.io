@@ -22,14 +22,14 @@ export function SiteHeader() {
         </a>
         <nav className="site-nav" aria-label="Primary">
           <a href="#work">Work</a>
-          <a href="#about">About</a>
+          <a href="#experience">Experience</a>
           <a href={contactLinks.resume} target="_blank" rel="noreferrer noopener">
-            Resume
+            Résumé
           </a>
           <a href="#contact">Contact</a>
         </nav>
+        <ThemeToggle />
       </div>
-      <ThemeToggle />
     </header>
   )
 }

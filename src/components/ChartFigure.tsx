@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from "react"
-import type { MouseEvent, ReactNode } from "react"
+import type { MouseEvent } from "react"
 import type { Chart } from "../data/showdown"
 
 type Props = {
   title: string
   chart: Chart
+  caption?: string
+  detail?: string
   openLabel?: string
-  children?: ReactNode
 }
 
-export function ChartFigure({ title, chart, openLabel = "View full chart", children }: Props) {
+export function ChartFigure({ title, chart, caption, detail, openLabel = "View full chart" }: Props) {
   const [open, setOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const restoreFocus = useRef(false)
@@ -27,22 +28,25 @@ export function ChartFigure({ title, chart, openLabel = "View full chart", child
 
   return (
     <figure className="chart-figure">
-      <button
-        ref={triggerRef}
-        type="button"
-        className="chart-open"
-        onClick={() => setOpen(true)}
-        aria-label={`${openLabel}: ${title}`}
-      >
-        <img src={chart.src} width={chart.width} height={chart.height} alt={chart.alt} loading="lazy" decoding="async" />
-        <span className="chart-zoom" aria-hidden="true">
-          {openLabel}
-        </span>
-      </button>
       <figcaption>
         <p className="chart-title">{title}</p>
-        {children}
+        {caption ? <p className="chart-note">{caption}</p> : null}
       </figcaption>
+      <div className="chart-scroll">
+        <button
+          ref={triggerRef}
+          type="button"
+          className="chart-open"
+          onClick={() => setOpen(true)}
+          aria-label={`${openLabel}: ${title}`}
+        >
+          <img src={chart.src} width={chart.width} height={chart.height} alt={chart.alt} loading="lazy" decoding="async" />
+          <span className="chart-zoom" aria-hidden="true">
+            {openLabel}
+          </span>
+        </button>
+      </div>
+      {detail ? <p className="chart-detail">{detail}</p> : null}
       {open ? <ChartLightbox title={title} chart={chart} onClose={close} /> : null}
     </figure>
   )
@@ -78,6 +82,12 @@ function ChartLightbox({ title, chart, onClose }: { title: string; chart: Chart;
       className="chart-lightbox"
       aria-label={title}
       onClick={onDialogClick}
+      onKeyDown={(event) => {
+        if (event.key !== "Escape") return
+        event.preventDefault()
+        event.stopPropagation()
+        onCloseRef.current()
+      }}
       onCancel={(event) => {
         event.preventDefault()
         event.stopPropagation()

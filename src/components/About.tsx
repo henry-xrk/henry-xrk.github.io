@@ -1,8 +1,7 @@
 import { motion } from "motion/react"
-import { about, additionalWork, education } from "../data/portfolio"
+import { about, education } from "../data/portfolio"
 import { useMediaQuery } from "../hooks/useMediaQuery"
 import { cx } from "../lib/cx"
-import { ExternalLink } from "./CompanyLink"
 
 const ease = [0.22, 1, 0.36, 1] as const
 
@@ -47,29 +46,6 @@ export function About() {
               ))}
             </ul>
           </div>
-        </div>
-        <div className="skill-list">
-          {about.skills.map((skill) => (
-            <article key={skill.title}>
-              <h3>{skill.title}</h3>
-              <p>{skill.text}</p>
-            </article>
-          ))}
-        </div>
-        <div className="additional">
-          <h3>Additional work</h3>
-          <ul>
-            {additionalWork.map((item) => (
-              <li key={item.title}>
-                <p>
-                  <strong>{item.title}</strong>
-                  <span>{item.when}</span>
-                </p>
-                <p>{item.detail}</p>
-                {item.url ? <ExternalLink href={item.url} label={item.linkLabel ?? "Link"} /> : null}
-              </li>
-            ))}
-          </ul>
         </div>
       </motion.div>
     </section>

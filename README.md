@@ -1,6 +1,6 @@
 # henry-xrk.github.io
 
-Personal portfolio of Rongkai Xu — Data, Analytics & Applied AI.
+Personal portfolio of Rongkai Xu — Business Intelligence Analyst.
 
 The site is a static React app. Content lives in `src/data/portfolio.ts`.
 
@@ -36,4 +36,4 @@ Before the first deploy, set the repository’s Pages source to **GitHub Actions
 
 ## Content
 
-Edit `src/data/portfolio.ts` for copy and links. Leave email, LinkedIn, and resume empty until you have real values. Empty links are not rendered.
+Edit `src/data/portfolio.ts` for copy and links. The résumé linked from the site is `public/Rongkai_Xu_Resume.pdf`. Private notes and source files stay in `references/`, which git ignores.

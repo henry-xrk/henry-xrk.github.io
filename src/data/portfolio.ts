@@ -4,15 +4,25 @@ import impactDashboard from "../assets/impact/impact-dashboard.jpg"
 import impactExtraction from "../assets/impact/impact-extraction.jpg"
 import type { Chart, ChartId } from "./showdown"
 
-export type ProjectVisual = "contract" | "admin" | "impact" | "showdown"
+export type ProjectVisual = "contract" | "admin" | "impact" | "showdown" | "none"
+
+export type CaseSection = {
+  heading: string
+  paragraphs: string[]
+}
+
+export type Evidence = {
+  label: string
+  value?: string
+  text: string
+}
 
 export type Finding = {
   id: string
   title: string
   chart: ChartId
-  finding: string
-  recommendation: string
-  note?: string
+  caption: string
+  detail?: string
 }
 
 export type Project = {
@@ -23,29 +33,32 @@ export type Project = {
   companyUrl?: string
   repoUrl?: string
   summary: string
-  result: string
-  metrics?: Array<{ value: string; label: string }>
-  cardPoints: string[]
-  problem: string
-  outcome: string
-  contributions: string[]
   tags: string[]
   emphasis: "lead" | "standard"
+  featured: boolean
   visual: ProjectVisual
-  overview: string
+  shortTitle: string
+  opening: string
+  evidence?: Evidence[]
+  sections: CaseSection[]
   role: string
   technical: string
+  demoNote?: string
+  result?: string
   findings?: Finding[]
   screens?: Array<{ title: string; note?: string; chart: Chart }>
+  metrics?: Array<{ value: string; label: string }>
 }
 
 export const profile = {
   name: "Rongkai Xu",
   mark: "RX",
-  eyebrow: "Data · Analytics Engineering · Applied AI",
-  headline: "Turning complex data into useful products.",
+  role: "Business Intelligence Analyst",
+  headline: "I build data products with the people who use them.",
   introduction:
-    "I work between business analysis and data products: framing the question, shaping the data, and building the views people use to decide. Recent work spans contract intelligence, operational monitoring, and competition analytics.",
+    "At Samvid I work with clients’ legal teams on the contract tools they use: reuse a reviewed clause, match a partner’s agreements, and see which renewals need attention. I also analyze retail inventory, and I deployed the internal portal our team opens when a service slows down.",
+  introductionShort:
+    "At Samvid I build contract tools with legal teams, and the internal portal our team uses when a service slows down.",
   location: "San Francisco Bay Area",
 }
 
@@ -93,116 +106,193 @@ export const projects: Project[] = [
   {
     id: "contract-intelligence",
     index: "01",
-    title: "Contract Intelligence",
-    type: "Professional Work · Samvid",
+    title: "Contract Intelligence & Partner 360",
+    type: "Professional work · Samvid",
     companyUrl: samvidUrl,
-    summary: "Turns contract documents into structured records for review, partner analysis, and renewal tracking.",
-    result: "Delivered an end-to-end workflow: field extraction, partner matching, and renewal views.",
-    metrics: [
-      { value: "1,000+", label: "agreements" },
-      { value: "Under 3 min", label: "extraction time, down from about 30 minutes" },
-    ],
-    cardPoints: [
-      "Built the path from documents to structured contract and partner records.",
-      "Moved document processing to asynchronous cloud jobs so review stays responsive.",
-    ],
-    problem: "Useful contract fields start inside documents, but review and renewal work needs structured, consistent records.",
-    outcome: "Delivered a workflow for field extraction, partner matching, and review and renewal tracking.",
-    contributions: [
-      "Built the path from documents to structured contract and partner records.",
-      "Connected those records to review, lifecycle, and partner views.",
-      "Moved document processing into asynchronous cloud workflows so the interface stays responsive.",
-    ],
-    tags: ["TypeScript", "Next.js", "PostgreSQL", "AWS"],
+    summary:
+      "I built tools that let legal teams reuse reviewed clauses, compare agreements, and see which partners have renewals due in the next 90 days.",
+    tags: ["TypeScript", "Next.js", "SQL", "AWS"],
     emphasis: "lead",
+    featured: true,
     visual: "contract",
-    overview:
-      "A contract intelligence workflow that turns agreements into structured records for review, partner analysis, and renewal tracking.",
-    role: "Individual contributor on Samvid’s product team.",
+    shortTitle: "Contract Intelligence",
+    opening:
+      "A lawyer on a client’s legal team is getting a partner agreement ready for renewal. They want to start from a reviewed clause, compare that partner’s agreements, and see whether the renewal falls in the next 90 days.",
+    evidence: [
+      {
+        label: "Partner-name matching",
+        text: "I linked variations of a partner’s name so legal teams could review its agreements together.",
+      },
+      {
+        label: "Extraction time",
+        value: "~30 min → under 3 min",
+        text: "A colleague and I parallelized contract extraction.",
+      },
+    ],
+    sections: [
+      {
+        heading: "A renewal, from the legal user’s side",
+        paragraphs: [
+          "I worked primarily with clients’ legal teams. With other clients, I also worked with sales and finance, and I reported progress to the CEO.",
+          "The user can reuse a reviewed clause, compare the agreements now gathered under one partner, and see which renewals need someone in the next 90 days. Where a contract and an invoice do not match, the tool marks the difference so a person can check whether it could indicate revenue leakage.",
+        ],
+      },
+    ],
+    result: "~30 min → under 3 min to extract a contract, with a colleague.",
+    role: "I took the contract features from the client’s requirement through design, implementation, testing, and delivery.",
+    demoNote:
+      "Illustrative demo with synthetic names. It walks through extraction, two spellings resolving to one partner, and the 90-day renewal filter. It is not a client document.",
     technical:
-      "TypeScript and Next.js for the review views, and PostgreSQL for contract and partner records. Processing is queue-driven: a starter Lambda enqueues the batch, and an SQS FIFO queue sits between extraction, partner matching, clause embeddings, and the clause library. Each stage writes its status back to PostgreSQL. Step Functions was the earlier batch orchestrator, with SQS only on the partner and clause stages.",
+      "The review views are TypeScript and Next.js. Contract and partner records live in PostgreSQL, and the renewal and partner queries are SQL. Document processing runs on AWS, outside the page request, so someone can leave an upload and come back to the result.",
   },
   {
-    id: "scu-analytics-showdown",
+    id: "scu-showdown",
     index: "02",
-    title: "SCU Spring Analytics Showdown",
-    type: "Team Analytics Competition · Santa Clara University",
+    title: "SCU Analytics Showdown · Second Place",
+    type: "Team analytics competition · Santa Clara University",
     summary:
-      "Analyzed a client payments dataset to explain payment delays, client engagement, and regional performance.",
-    result: "Second Place, 2025. Presented to faculty and industry judges.",
-    cardPoints: [
-      "Led a four-person team and contributed SQL analysis in PostgreSQL.",
-      "Consolidated the team’s Tableau findings into recommendations.",
-    ],
-    problem: "The team needed a clear view of payment delays, client engagement, and regional payment performance.",
-    outcome: "Second Place, 2025. The team presented its findings and recommendations to faculty and industry judges.",
-    contributions: [
-      "Led a four-person team analyzing payment delays, client engagement, and regional performance.",
-      "Contributed SQL analysis and reviewed Tableau findings across workstreams.",
-      "Consolidated the team’s findings into recommendations presented to faculty and industry judges.",
-    ],
+      "Where should a team assign follow-up staff? My four-person team used SQL and Tableau to distinguish the places with the most overdue clients from those with weaker payment performance.",
     tags: ["SQL", "PostgreSQL", "Tableau"],
     emphasis: "standard",
+    featured: true,
     visual: "showdown",
-    overview:
-      "A team analytics competition at Santa Clara University, working from a client payments dataset in PostgreSQL and presenting the analysis in Tableau.",
-    role: "Team lead on a four-person Santa Clara University competition team.",
-    technical: "SQL and PostgreSQL for the analysis, and Tableau for the presented views.",
+    shortTitle: "SCU Showdown",
+    opening:
+      "The dataset was 24 PostgreSQL tables of client payments. The presentation had to tell faculty and industry judges where a team should send people, and where payment performance was weak enough to investigate. I led our four-person team, contributed SQL, reviewed the Tableau work, and gave the presentation. We placed second. The charts are the team’s.",
+    sections: [
+      {
+        heading: "Counts and rates",
+        paragraphs: [
+          "The village chart counts overdue clients. I would use it to assign follow-up staff, because it shows where the people are. The zone chart shows payment success rate. I would use it to choose a region for further investigation, because a lower rate is a different problem from a long list of clients.",
+        ],
+      },
+      {
+        heading: "My contribution",
+        paragraphs: [
+          "I led the team, wrote part of the SQL, reviewed the analysis across our workstreams, and turned it into the recommendations we presented. The Tableau views are work the team produced together. My part of the presentation was making clear which chart supported which decision.",
+        ],
+      },
+    ],
+    role: "Team lead on a four-person Santa Clara University competition team. Second place, 2025.",
+    technical: "SQL and PostgreSQL for the analysis, and Tableau for the charts we presented.",
     findings: [
       {
-        id: "regional",
-        title: "Regional payment performance",
-        chart: "zone",
-        finding:
-          "Observed payment success rates ranged from 72.25% in Alta Guajira to 81.03% in Sierra Nevada, a gap of about 8.8 percentage points.",
-        recommendation:
-          "Prioritize operational support in the lower-performing region and investigate practices associated with stronger performance.",
-        note: "The map marks Alta Guajira at an approximate regional location.",
-      },
-      {
-        id: "engagement",
-        title: "Client engagement",
-        chart: "activation",
-        finding:
-          "39% of clients were classified as inactive in the analyzed dataset, indicating a segment worth investigating for potential disengagement.",
-        recommendation: "Review activation history and payment records to prioritize follow-up.",
-      },
-      {
-        id: "delays",
-        title: "Payment delays",
+        id: "villages",
+        title: "Overdue clients by village",
         chart: "villages",
-        finding: "Delayed-client counts were concentrated in a small number of villages.",
-        recommendation:
-          "Prioritize follow-up in high-volume locations and use delay-rate KPIs to compare performance relative to each location’s client base.",
-        note: "The chart ranks villages by delayed-client counts, not by delay rate.",
+        caption: "Villages with the most overdue clients are the first places to allocate follow-up staff.",
+        detail:
+          "The length of each bar is a count of overdue clients, not a late-payment rate. A smaller village can have a higher rate and still look quiet here.",
+      },
+      {
+        id: "zones",
+        title: "Payment success rate by zone",
+        chart: "zone",
+        caption:
+          "This chart shows the payment success rate for each zone. Alta Guajira’s 72.25% sits about 9 points below Sierra Nevada’s 81.03%. That lower rate is a reason to investigate the zone further. It answers a different question from the village chart, which ranks places by how many clients are late.",
+      },
+      {
+        id: "activation",
+        title: "Active and inactive clients",
+        chart: "activation",
+        caption:
+          "This chart splits the full client set into active and inactive. About 39% were inactive, which sizes a segment to review. It is not a village count and it is not a zone success rate.",
       },
     ],
   },
   {
-    id: "impact-analysis-tool",
+    id: "admin-portal",
     index: "03",
+    title: "Samvid Admin Portal",
+    type: "Internal platform · Samvid",
+    companyUrl: samvidUrl,
+    summary:
+      "I built and deployed Samvid’s internal monitoring portal. When a service slowed down, our team could compare its response time with its own baseline and open the logs for that interval.",
+    tags: ["TypeScript", "Next.js", "PostgreSQL", "AWS", "CloudWatch"],
+    emphasis: "standard",
+    featured: true,
+    visual: "admin",
+    shortTitle: "Admin Portal",
+    opening:
+      "Someone on our team sees that a service has slowed down and needs a place to start. Before this portal, the dependency map, the latency, the errors, and the logs lived in separate views. I built a path that starts at the alert and opens those records for the service in question. I deployed it internally. The people who use it are on our team.",
+    sections: [
+      {
+        heading: "The investigation path",
+        paragraphs: [
+          "The overview shows the service and what it depends on. From a slow service you open how long it is taking, the errors, and the logs, then check whether the alert history is the same incident. The console covers the test and production environments the team already runs.",
+        ],
+      },
+      {
+        heading: "A baseline per function",
+        paragraphs: [
+          "A contract extraction and a health check can both be healthy and still take very different amounts of time. I set each function’s baseline from its own recent history. Slower than usual then means slower than that function, which is the comparison that tells the team where to look.",
+        ],
+      },
+      {
+        heading: "One incident",
+        paragraphs: [
+          "The same outage can produce a slightly different log line on every check. I keep those checks on one incident and let the team pause a repeated notification, so the history they open is the incident itself.",
+        ],
+      },
+    ],
+    role: "I was the main developer, from the interface and the data behind it through internal deployment.",
+    demoNote:
+      "Illustrative diagram with synthetic service names. It shows the path from a slow service to the alert. It is not a screenshot of the internal portal.",
+    technical:
+      "The console is Next.js, with PostgreSQL for the records it keeps and CloudWatch for logs and latency. I deployed it internally on AWS. Redis caches repeated health and log reads. A later configurable service registry stayed on a test branch, so it is not part of the portal I describe as deployed.",
+  },
+  {
+    id: "armanino",
+    index: "04",
+    title: "ESG disclosure research",
+    type: "Graduate practicum · Armanino",
+    summary:
+      "I led the technical build for a four-person practicum that let reviewers compare automotive ESG disclosures and trace each answer to the passage it came from.",
+    tags: ["Python", "Streamlit", "OpenAI", "Pinecone"],
+    emphasis: "standard",
+    featured: false,
+    visual: "none",
+    shortTitle: "ESG research",
+    opening:
+      "Armanino wanted reviewers to compare what automakers disclosed in sustainability reports and to open the passage behind an answer. I led technical implementation for our four-person practicum. My work was the application framework, the prompts, and the APIs that connected retrieval to the page.",
+    sections: [
+      {
+        heading: "What we delivered",
+        paragraphs: [
+          "We indexed 10+ automotive ESG reports. A question retrieved passages, grouped them by source, and then drafted a comparison the reviewer could check. We evaluated that workflow on 20+ questions from the sponsor and compared retrieval-augmented answers with a baseline. I also brought conflicting disclosures, and the limits of the workflow, back to the sponsor.",
+        ],
+      },
+    ],
+    role: "Technical lead on a four-person graduate practicum, January–June 2025.",
+    technical:
+      "Python and Streamlit for the application, OpenAI for the model calls, and Pinecone for retrieval. This is where my hands-on Python and retrieval-augmented generation work sits. It is a different project from the pitch-deck tool below.",
+  },
+  {
+    id: "impact-analysis",
+    index: "05",
     title: "Impact Analysis Tool",
-    type: "Course Final Project · Santa Clara University",
+    type: "Course final project · Santa Clara University",
     repoUrl: "https://github.com/henry-xrk/ISBA2411_NLP_Final_Project",
     summary:
-      "Reads social-enterprise business plan decks and organizes each venture’s mission, problem, and potential impact for side-by-side review.",
-    result: "Working prototype: upload decks, extract key fields, score impact on three dimensions, then search, ask, and export.",
-    cardPoints: [
-      "Set up the codebase and PostgreSQL document store, and built the LLM field-extraction pipeline.",
-      "Connected impact scores to semantic search and Q&A, and integrated teammates’ contributions.",
-    ],
-    problem: "Reviewing many pitch decks by hand makes it hard to compare missions, problems, and likely impact consistently.",
-    outcome:
-      "A local prototype connecting document extraction, impact scoring, semantic search, and Q&A, with CSV and ZIP export.",
-    contributions: [
-      "Set up the initial project structure, the PostgreSQL documents table, and its database migrations.",
-      "Integrated LLM extraction of mission, problem, and company description into the processing pipeline.",
-      "Brought impact scores into semantic search results and Q&A context, and fixed citation indexing in retrieval.",
-      "Added structured logging and error handling, and integrated teammates’ scoring, extraction, and interface work.",
-    ],
+      "A course prototype that reads social-enterprise pitch decks, pulls out the mission and problem, and places the team’s impact scores beside the source deck.",
     tags: ["Python", "Streamlit", "OpenAI", "PostgreSQL", "pgvector"],
     emphasis: "standard",
+    featured: false,
     visual: "impact",
+    shortTitle: "Impact Analysis",
+    opening:
+      "Four of us built a local prototype that reads a social-enterprise pitch deck, pulls out the mission and problem, and puts the team’s impact scores beside the source. This is not the Armanino practicum: the input here is a pitch deck, not a corporate ESG report. I set up the repository and the document store, connected field extraction, and brought the scores into search and Q&A. Teammates led the scoring rubrics, the vector index, and parts of the interface.",
+    sections: [
+      {
+        heading: "What you can inspect",
+        paragraphs: [
+          "Someone can upload decks, read the extracted mission, problem, and company description, and ask a question across the set. The scores come from the team’s own rubric prompts. They were not independently validated, so the useful check is the source deck beside the score.",
+        ],
+      },
+    ],
+    role: "One of four students. I set up the repository and core pipeline. Teammates led the rubrics, vector indexing, and parts of the interface.",
+    technical:
+      "Python and Streamlit. OpenAI models handle field extraction and rubric-based scoring. Semantic search uses PostgreSQL with pgvector, run locally with Docker Compose. The stack is not the Pinecone workflow from the Armanino practicum.",
     screens: [
       {
         title: "Dashboard",
@@ -234,39 +324,6 @@ export const projects: Project[] = [
         },
       },
     ],
-    overview:
-      "A course final project prototyping a tool that reads social-enterprise pitch decks and organizes what each venture does, the problem it addresses, and how its impact could be assessed.",
-    role: "One of four students on a course team. I set up the repository and core pipeline; teammates led the scoring rubrics, vector indexing, and parts of the interface.",
-    technical:
-      "Python and Streamlit. OpenAI models handle field extraction and rubric-based scoring, and text-embedding-3-large (1,024 dimensions) powers semantic search over PostgreSQL 16 with pgvector, run locally with Docker Compose.",
-  },
-  {
-    id: "samvid-admin-portal",
-    index: "04",
-    title: "Samvid Admin Portal",
-    type: "Internal Platform · Samvid",
-    companyUrl: samvidUrl,
-    summary: "An internal console for checking service health and responding when behavior looks abnormal.",
-    result: "Built and shipped an internal operations dashboard for service health, CloudWatch logs, and alert management.",
-    cardPoints: [
-      "Built the service-health and alert views, with latency compared against recent behavior.",
-      "Added alert history and controls to pause repeated notifications.",
-    ],
-    problem: "The team needed a shared place to review service health and respond when behavior looked abnormal.",
-    outcome:
-      "Shipped as an internal production system that brings service status, CloudWatch logs, investigation, and alert handling into one interface.",
-    contributions: [
-      "Built the service-health views and CloudWatch log access.",
-      "Added alert history and controls to pause repeated notifications.",
-      "Surfaced unusual latency against recent service behavior.",
-    ],
-    tags: ["TypeScript", "Next.js", "PostgreSQL", "AWS", "CloudWatch"],
-    emphasis: "standard",
-    visual: "admin",
-    overview: "An internal operations console that brings service health, investigation, and alerts into one place.",
-    role: "Individual contributor on Samvid’s product team.",
-    technical:
-      "A Next.js console backed by PostgreSQL. The overview groups services into tiers around the app and reads health, logs, and alerts for each one. Names and counts in the graphic are synthetic.",
   },
 ]
 
@@ -281,29 +338,49 @@ export const recognition = [
   },
 ]
 
-export const experience = [
+export const experience: Array<{
+  org: string
+  role: string
+  when: string
+  place: string
+  detail: string
+  url?: string
+  caseId?: string
+}> = [
   {
     org: "Samvid Inc.",
     role: "Business Intelligence Analyst",
     when: "July 2025–Present",
     place: "Pleasanton, California",
-    detail: "Contract intelligence workflows and internal operational tools.",
+    detail:
+      "I work directly with clients’ legal teams on contract workflows, and I deployed the internal portal our team uses to investigate service issues. I also developed student review tools and instructor course pages for the education product.",
     url: samvidUrl,
+    caseId: "contract-intelligence",
   },
   {
     org: "Armanino LLP",
     role: "Applied AI Engineer, graduate practicum",
-    when: "February–June 2025",
-    place: "Practicum",
+    when: "January–June 2025",
+    place: "San Jose, California",
     detail:
-      "Led technical implementation for a four-person practicum team building a source-grounded research workflow over sustainability reports.",
+      "Led the technical work for a four-person practicum. Reviewers could compare automotive ESG disclosures and trace an answer to its source.",
+    caseId: "armanino",
   },
   {
     org: "MGM Macau",
     role: "Digital and Technology Solutions Intern",
     when: "July–August 2024",
-    place: "Macau",
-    detail: "Supported operational systems and Power BI reporting, and handled service incidents and requests.",
+    place: "Macao",
+    detail:
+      "Supported Power BI reporting and operational systems for hotel and casino teams, and handled 30+ incidents and service requests a day in a 24/7 operation. Ranked among the team’s top three performers.",
+  },
+  {
+    org: "Shijifeiren Business Trade Co., Ltd.",
+    role: "Product Manager Assistant",
+    when: "May–June 2023",
+    place: "Beijing, China",
+    detail:
+      "Analyzed QIAODAN footwear purchases, sales, and inventory for the product manager. When a shoe style was selling slowly, I first checked whether the popular sizes were in stock, then judged whether demand was weak or those sizes were missing.",
   },
 ]
 
@@ -318,13 +395,10 @@ export const education = [
     credential: "B.S. in Business Intelligence and Data Analytics",
     when: "August 2020–June 2024",
   },
-]
-
-export const additionalWork: Array<{ title: string; when: string; detail: string; url?: string; linkLabel?: string }> = [
   {
-    title: "U.S. Candy Distribution Dashboard",
-    when: "2025",
-    detail: "Built a Tableau dashboard exploring sales, profitability, regional patterns, and seasonal effects.",
+    school: "Nanyang Technological University, Singapore",
+    credential: "Exchange, 3D Printing and Additive Manufacturing",
+    when: "July–August 2023",
   },
 ]
 
@@ -332,44 +406,24 @@ export const about: {
   heading: string
   photo?: { src: string; width: number; height: number; alt: string }
   paragraphs: string[]
-  skills: Array<{ title: string; text: string }>
 } = {
-  heading: "Business questions, answered with data and software.",
+  heading: "Background",
   photo: { src: profilePhoto, width: 558, height: 620, alt: "Portrait of Rongkai Xu" },
   paragraphs: [
-    "At Samvid, I build contract intelligence workflows and internal tools that turn documents and service data into views teams can act on.",
-    "I like work that starts with a business question and ends with something people use: a clean dataset, a clear analysis, or a small product around it.",
-  ],
-  skills: [
-    {
-      title: "Data and analytics",
-      text: "SQL, PostgreSQL, Python, Tableau, and Power BI for modeling, validation, lifecycle metrics, and visualization.",
-    },
-    {
-      title: "Applications and workflows",
-      text: "TypeScript, JavaScript, Next.js, REST APIs, and business interfaces around the data.",
-    },
-    {
-      title: "Cloud and operations",
-      text: "AWS Lambda, Step Functions, SQS, CloudWatch, Redis, and Docker.",
-    },
-    {
-      title: "Applied AI",
-      text: "LLM APIs, embeddings, entity resolution, semantic search, retrieval-augmented generation, and evaluation.",
-    },
+    "I studied business analytics at Santa Clara University and business intelligence at the University of Macau.",
   ],
 }
 
 export const contact = {
-  heading: "Let’s build something useful.",
-  lede: "I’m interested in opportunities where data, analytics, and applied AI meet real business needs.",
+  heading: "Contact",
+  lede: "I’m in the San Francisco Bay Area.",
 }
 
 export function visibleContactLinks(): Array<{ href: string; label: string }> {
   const links: Array<{ href: string; label: string }> = []
-  if (contactLinks.github) links.push({ href: contactLinks.github, label: "GitHub" })
-  if (contactLinks.linkedin) links.push({ href: contactLinks.linkedin, label: "LinkedIn" })
   if (contactLinks.email) links.push({ href: `mailto:${contactLinks.email}`, label: "Email" })
-  if (contactLinks.resume) links.push({ href: contactLinks.resume, label: "Resume" })
+  if (contactLinks.resume) links.push({ href: contactLinks.resume, label: "Résumé" })
+  if (contactLinks.linkedin) links.push({ href: contactLinks.linkedin, label: "LinkedIn" })
+  if (contactLinks.github) links.push({ href: contactLinks.github, label: "GitHub" })
   return links
 }

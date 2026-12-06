@@ -16,19 +16,19 @@ export const charts: Record<ChartId, Chart> = {
     src: zone,
     width: 1600,
     height: 897,
-    alt: "Tableau bar chart of zone-level payment success rate: Sierra Nevada 0.81029, Default Cluster 0.78639, Manaure 0.77006, Alta Guajira 0.72251, above a map marking Manaure, Alta Guajira, and Sierra Nevada.",
+    alt: "Tableau chart of payment success rate by zone: Sierra Nevada 81.03%, Default Cluster 78.64%, Manaure 77.01%, and Alta Guajira 72.25%, with a regional map. The lower rate marks a zone worth further investigation.",
   },
   activation: {
     src: activation,
     width: 1600,
     height: 897,
-    alt: "Tableau pie chart of client activation status: 61.01% active and 38.99% inactive.",
+    alt: "Tableau pie chart for the full client set: 61.01% active and 38.99% inactive. This is a segment size, not a village count or a zone success rate.",
   },
   villages: {
     src: villages,
     width: 1600,
     height: 899,
-    alt: "Tableau bar chart of client counts by village, split into delayed and on-time clients and sorted by the number of delayed clients.",
+    alt: "Tableau bar chart of client counts by village, split into delayed and on-time clients and sorted by the number of delayed clients. The longest bars are where follow-up staff would go.",
   },
 }
 

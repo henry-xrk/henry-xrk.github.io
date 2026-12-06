@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react"
+import type { ReactNode } from "react"
 import type { ProjectVisual } from "../data/portfolio"
+import { useMediaQuery } from "../hooks/useMediaQuery"
 import { zoneRates } from "../data/showdown"
 import { cx } from "../lib/cx"
 
@@ -39,7 +41,8 @@ export function ProjectSketch({ visual }: { visual: ProjectVisual }) {
   if (visual === "contract") return <ContractDemo />
   if (visual === "admin") return <AdminSketch />
   if (visual === "showdown") return <ShowdownBars />
-  return <ImpactSketch />
+  if (visual === "impact") return <ImpactSketch />
+  return null
 }
 
 const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
@@ -114,7 +117,7 @@ function ContractDemo() {
               <p className="field-kicker">Partner match</p>
               <p className="match-sources">
                 <span>Northwind Supply LLC</span>
-                <span>NorthWind Supply, Inc.</span>
+                <span>Northwind Supply, L.L.C.</span>
               </p>
               <p className="match-result">
                 One partner: <strong>Northwind Supply</strong> · 2 contracts
@@ -164,6 +167,154 @@ function ContractDemo() {
           Reset
         </button>
       </div>
+    </figure>
+  )
+}
+
+const matchAgreements = [
+  {
+    id: "supply",
+    title: "Supply agreement",
+    written: "Northwind Supply LLC",
+    renews: renewals[0],
+  },
+  {
+    id: "addendum",
+    title: "Services addendum",
+    written: "Northwind Supply, L.L.C.",
+    renews: renewals[2],
+  },
+]
+
+export function PartnerMatchDemo({ aside }: { aside?: ReactNode }) {
+  const reduced = useMediaQuery("(prefers-reduced-motion: reduce)")
+  const [matched, setMatched] = useState(false)
+
+  return (
+    <figure className={cx("match-demo", matched && "is-matched", reduced && "is-instant")}>
+      <p className="match-question">Which agreement needs a renewal review?</p>
+      <figcaption className="demo-flag">Illustrative demo · Synthetic data</figcaption>
+      <div className={cx("match-stage", matched && "is-merged")} aria-live="polite">
+        <ul className="match-papers" aria-hidden={matched}>
+          {matchAgreements.map((item) => (
+            <li key={item.id}>
+              <p className="paper-kicker">{item.title}</p>
+              <p className="paper-name">{item.written}</p>
+              <p className="paper-date">Renews {formatDate(item.renews.renews)}</p>
+            </li>
+          ))}
+        </ul>
+        <div className="match-record" aria-hidden={!matched}>
+          <p className="match-partner">Northwind Supply LLC</p>
+          <p className="match-due">Supply agreement · Due in 45 days</p>
+          <ul className="match-agreements">
+            {matchAgreements.map((item) => (
+              <li key={item.id}>
+                <span>{item.title}</span>
+                <span>{formatDate(item.renews.renews)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <div className="demo-controls">
+        {matched ? (
+          <button type="button" className="button" onClick={() => setMatched(false)}>
+            Replay
+          </button>
+        ) : (
+          <button type="button" className="button" onClick={() => setMatched(true)}>
+            Match partner names
+          </button>
+        )}
+        {aside}
+      </div>
+    </figure>
+  )
+}
+
+const monitorPlot = { min: 80, max: 720, left: 22, right: 298, top: 16, bottom: 118, width: 320, height: 148 }
+
+function monitorY(ms: number) {
+  const { min, max, top, bottom } = monitorPlot
+  return bottom - ((ms - min) / (max - min)) * (bottom - top)
+}
+
+const monitorPoints = [
+  { id: "0900", time: "09:00", ms: 168 },
+  { id: "0920", time: "09:20", ms: 154 },
+  { id: "0940", time: "09:40", ms: 186 },
+  { id: "1000", time: "10:00", ms: 172 },
+  { id: "1020", time: "10:20", ms: 205 },
+  { id: "1040", time: "10:40", ms: 640, anomaly: true },
+  { id: "1100", time: "11:00", ms: 228 },
+  { id: "1120", time: "11:20", ms: 176 },
+].map((point, index, points) => ({
+  ...point,
+  x: monitorPlot.left + (index * (monitorPlot.right - monitorPlot.left)) / (points.length - 1),
+  y: monitorY(point.ms),
+}))
+
+export function AdminMonitor({ interactive = true }: { interactive?: boolean }) {
+  const anomaly = monitorPoints.find((point) => point.anomaly)!
+  const [selectedId, setSelectedId] = useState(anomaly.id)
+  const selected = interactive ? (monitorPoints.find((point) => point.id === selectedId) ?? anomaly) : anomaly
+  const line = monitorPoints.map((point) => `${point.x},${point.y}`).join(" ")
+  const baseline = monitorY(190)
+
+  return (
+    <figure className="monitor">
+      <div className="monitor-head">
+        <div>
+          <p className="monitor-service">Document processing</p>
+          <p className="monitor-metric">Response time · baseline 190 ms</p>
+        </div>
+        <p className="monitor-flag">Illustrative data</p>
+      </div>
+      <div className="monitor-canvas">
+        <svg viewBox={`0 0 ${monitorPlot.width} ${monitorPlot.height}`} role="img" aria-hidden={!interactive}>
+          <line className="monitor-base" x1={monitorPlot.left} y1={baseline} x2={monitorPlot.right} y2={baseline} />
+          <polyline className="monitor-line" points={line} />
+          {monitorPoints.map((point) => (
+            <circle
+              key={point.id}
+              className={cx(
+                "monitor-dot",
+                point.anomaly && "is-anomaly",
+                interactive && selectedId === point.id && "is-selected",
+              )}
+              cx={point.x}
+              cy={point.y}
+              r={point.anomaly ? 6.5 : 4}
+              role={interactive ? "button" : undefined}
+              tabIndex={interactive ? 0 : undefined}
+              aria-pressed={interactive ? selectedId === point.id : undefined}
+              aria-label={
+                interactive
+                  ? `${point.time}, ${point.ms} milliseconds${point.anomaly ? ", above the historical baseline" : ""}`
+                  : undefined
+              }
+              onClick={interactive ? () => setSelectedId(point.id) : undefined}
+              onKeyDown={
+                interactive
+                  ? (event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault()
+                        setSelectedId(point.id)
+                      }
+                    }
+                  : undefined
+              }
+            />
+          ))}
+        </svg>
+      </div>
+      <p className={cx("monitor-event", selected.anomaly && "is-selected")}>
+        <strong>{selected.time}</strong>
+        {selected.anomaly
+          ? " Response time reached 640 ms, above its 190 ms baseline."
+          : ` Response time was ${selected.ms} ms, near the baseline.`}
+      </p>
     </figure>
   )
 }

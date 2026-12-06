@@ -1,22 +1,40 @@
-import { motion } from "motion/react"
 import { useEffect, useRef, useState } from "react"
+import type { MouseEvent } from "react"
 import { projects } from "../data/portfolio"
 import type { Project } from "../data/portfolio"
-import { useMediaQuery } from "../hooks/useMediaQuery"
-import { cx } from "../lib/cx"
+import { charts } from "../data/showdown"
+import { caseHash, caseIdFromHash } from "../lib/caseHash"
 import { CaseStudyDialog } from "./CaseStudyDialog"
-import { CompanyLink, ExternalLink } from "./CompanyLink"
-import { ProjectMetrics } from "./ProjectMetrics"
-import { ProjectSketch } from "./sketches"
-
-const ease = [0.22, 1, 0.36, 1] as const
+import { AdminMonitor } from "./sketches"
 
 export function ProjectShowcase() {
-  const reduced = useMediaQuery("(prefers-reduced-motion: reduce)")
-  const [activeId, setActiveId] = useState<string | null>(null)
-  const triggers = useRef(new Map<string, HTMLButtonElement>())
+  const [activeId, setActiveId] = useState<string | null>(() => caseIdFromHash())
+  const triggers = useRef(new Map<string, HTMLAnchorElement>())
   const pendingFocus = useRef<string | null>(null)
+  const closing = useRef(false)
   const active = projects.find((project) => project.id === activeId) ?? null
+  const featured = projects.filter((project) => project.featured)
+  const other = projects.filter((project) => !project.featured)
+  const [lead, ...paired] = featured
+
+  useEffect(() => {
+    const sync = () => setActiveId(caseIdFromHash())
+    window.addEventListener("hashchange", sync)
+    window.addEventListener("popstate", sync)
+    return () => {
+      window.removeEventListener("hashchange", sync)
+      window.removeEventListener("popstate", sync)
+    }
+  }, [])
+
+  useEffect(() => {
+    const base = "Rongkai Xu — Business Intelligence Analyst"
+    document.title = active ? `${active.title} — Rongkai Xu` : base
+  }, [active])
+
+  useEffect(() => {
+    closing.current = false
+  }, [activeId])
 
   useEffect(() => {
     if (activeId !== null || !pendingFocus.current) return
@@ -25,93 +43,145 @@ export function ProjectShowcase() {
     triggers.current.get(id)?.focus({ preventScroll: true })
   }, [activeId])
 
-  function close() {
-    setActiveId((current) => {
-      pendingFocus.current = current
-      return null
-    })
+  function openCase(id: string) {
+    const next = caseHash(id)
+    if (window.location.hash === next) {
+      setActiveId(id)
+      return
+    }
+    window.history.pushState({ caseId: id }, "", next)
+    setActiveId(id)
+  }
+
+  function closeCase() {
+    if (closing.current) return
+    closing.current = true
+    const state = window.history.state as { caseId?: string } | null
+    if (state?.caseId) {
+      pendingFocus.current = activeId
+      window.history.back()
+      return
+    }
+    pendingFocus.current = activeId
+    const next = `${window.location.pathname}${window.location.search}#work`
+    window.history.replaceState(null, "", next)
+    setActiveId(null)
+  }
+
+  function onCaseClick(event: MouseEvent<HTMLAnchorElement>, id: string) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
+    event.preventDefault()
+    openCase(id)
+  }
+
+  function bindTrigger(id: string) {
+    return (node: HTMLAnchorElement | null) => {
+      if (node) triggers.current.set(id, node)
+      else triggers.current.delete(id)
+    }
   }
 
   return (
     <section id="work" className="work">
       <div className="wrap">
-        <header className="section-intro">
-          <p className="eyebrow">Work</p>
-          <h2>Selected projects</h2>
-        </header>
-        <div className="case-list">
-          {projects.map((project, index) => (
-            <CaseArticle
+        <h2 className="work-title">Selected work</h2>
+        {lead ? (
+          <CaseCard project={lead} variant="flagship" onOpen={onCaseClick} setTrigger={bindTrigger(lead.id)} />
+        ) : null}
+        <div className="work-pair">
+          {paired.map((project) => (
+            <CaseCard
               key={project.id}
               project={project}
-              flipped={project.emphasis !== "lead" && index % 2 === 1}
-              reduced={reduced}
-              onOpen={() => setActiveId(project.id)}
-              setTrigger={(node) => {
-                if (node) triggers.current.set(project.id, node)
-                else triggers.current.delete(project.id)
-              }}
+              variant="visual"
+              onOpen={onCaseClick}
+              setTrigger={bindTrigger(project.id)}
             />
           ))}
         </div>
+        <div className="other-work">
+          <h2>Other work</h2>
+          <div className="case-list">
+            {other.map((project) => (
+              <CaseCard
+                key={project.id}
+                project={project}
+                variant="other"
+                onOpen={onCaseClick}
+                setTrigger={bindTrigger(project.id)}
+              />
+            ))}
+          </div>
+        </div>
       </div>
-      {active ? <CaseStudyDialog project={active} onClose={close} /> : null}
+      {active ? <CaseStudyDialog project={active} onClose={closeCase} /> : null}
     </section>
   )
 }
 
-function CaseArticle({
+function CaseCard({
   project,
-  flipped,
-  reduced,
+  variant,
   onOpen,
   setTrigger,
 }: {
   project: Project
-  flipped: boolean
-  reduced: boolean
-  onOpen: () => void
-  setTrigger: (node: HTMLButtonElement | null) => void
+  variant: "flagship" | "visual" | "other"
+  onOpen: (event: MouseEvent<HTMLAnchorElement>, id: string) => void
+  setTrigger: (node: HTMLAnchorElement | null) => void
 }) {
+  const heading = project.id === "scu-showdown" ? "SCU Analytics Showdown" : project.title
+
   return (
-    <motion.article
-      className={cx("case", `case-${project.emphasis}`, flipped && "is-flipped")}
-      initial={reduced ? false : { y: 16 }}
-      whileInView={{ y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: reduced ? 0 : 0.45, ease }}
-    >
-      <div className="case-visual">
-        <ProjectSketch visual={project.visual} />
-      </div>
-      <div className="case-copy">
-        <p className="case-index">{project.index}</p>
-        <p className="case-type">{project.type}</p>
-        <h3>{project.title}</h3>
-        <p className="case-summary">{project.summary}</p>
-        <p className="case-result">{project.result}</p>
-        {project.metrics ? <ProjectMetrics metrics={project.metrics} /> : null}
-        <ul className="highlights">
-          {project.cardPoints.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-        <ul className="tags" aria-label="Tools">
-          {project.tags.map((tag) => (
-            <li key={tag}>{tag}</li>
-          ))}
-        </ul>
-        <div className="case-actions">
-          <button type="button" className="text-button" onClick={onOpen} ref={setTrigger}>
-            View Case Study
-            <svg className="arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-              <path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.4" />
-            </svg>
-          </button>
-          {project.companyUrl ? <CompanyLink href={project.companyUrl} /> : null}
-          {project.repoUrl ? <ExternalLink href={project.repoUrl} label="GitHub" /> : null}
-        </div>
-      </div>
-    </motion.article>
+    <article className={`case case-${variant}`}>
+      <a
+        className="case-entry"
+        href={caseHash(project.id)}
+        aria-label={`View case: ${project.title}`}
+        ref={setTrigger}
+        onClick={(event) => onOpen(event, project.id)}
+      >
+        {variant === "visual" ? <CardVisual project={project} /> : null}
+        <span className="case-copy">
+          <span className="case-type">{project.type}</span>
+          <h3>
+            {heading}
+            {project.id === "scu-showdown" ? <span className="case-award">Second place</span> : null}
+          </h3>
+          <span className="case-summary">{project.summary}</span>
+          {project.result ? <span className="case-result">{project.result}</span> : null}
+        </span>
+        <span className="case-open">
+          View case
+          <svg className="arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+            <path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.4" />
+          </svg>
+        </span>
+      </a>
+    </article>
   )
+}
+
+function CardVisual({ project }: { project: Project }) {
+  if (project.id === "scu-showdown") {
+    const chart = charts.villages
+    return (
+      <div className="card-preview card-chart">
+        <img
+          src={chart.src}
+          width={chart.width}
+          height={chart.height}
+          alt="Village chart of overdue client counts. The longest bars show where follow-up staff would go."
+        />
+      </div>
+    )
+  }
+  if (project.id === "admin-portal") {
+    return (
+      <div className="card-preview card-monitor">
+        <AdminMonitor interactive={false} />
+      </div>
+    )
+  }
+  return null
 }
