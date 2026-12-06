@@ -2388,6 +2388,21 @@ h3 {
   min-height: 3.15rem;
   padding: 0.7rem 1.15rem;
   border-radius: 0;
+  border-top: 1px solid var(--line);
+  border-right: 0;
+  border-bottom: 0;
+  border-left: 0;
+}
+
+[data-theme="dark"] .case-visual .case-open {
+  background: transparent;
+  color: var(--ink);
+}
+
+[data-theme="dark"] .case-visual:hover .case-open {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  color: var(--ink);
+  border-top-color: var(--line);
 }
 
 .case-visual:hover {
@@ -2576,6 +2591,10 @@ h3 {
 }
 
 .dialog-prose {
+  max-width: none;
+}
+
+.dialog-prose > :not(.evidence, .dialog-facts) {
   max-width: 40rem;
 }
 
